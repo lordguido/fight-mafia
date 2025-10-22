@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fight Mafia - Jogo de Luta</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Menu Principal -->
+        <div id="main-menu" class="screen active">
+            <h1>FIGHT MAFIA</h1>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="showCharacterSelect('singleplayer')">SINGLEPLAYER</button>
+                <button class="menu-btn" onclick="showCharacterSelect('multiplayer')">MULTIPLAYER</button>
+                <button class="menu-btn" onclick="showSettings()">CONFIGURAÇÕES</button>
+            </div>
+        </div>
+
+        <!-- Seleção de Personagens -->
+        <div id="character-select" class="screen">
+            <h2>SELECIONE SEU LUTADOR</h2>
+            <div id="characters-grid"></div>
+            <button class="back-btn" onclick="showMainMenu()">VOLTAR</button>
+        </div>
+
+        <!-- Seleção de Cenário -->
+        <div id="stage-select" class="screen">
+            <h2>ESCOLHA A ARENA</h2>
+            <div id="stages-grid"></div>
+            <button class="back-btn" onclick="showCharacterSelect()">VOLTAR</button>
+        </div>
+
+        <!-- Tela de Jogo -->
+        <div id="game-screen" class="screen">
+            <div id="hud">
+                <div class="player-hud left">
+                    <div class="player-name" id="player1-name">Player 1</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" id="player1-health"></div>
+                    </div>
+                </div>
+
+                <div class="timer" id="timer">99</div>
+
+                <div class="player-hud right">
+                    <div class="player-name" id="player2-name">Player 2</div>
+                    <div class="health-bar-container">
+                        <div class="health-bar" id="player2-health"></div>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Bolhas de diálogo para frases -->
+            <div id="speech-bubble-1" class="speech-bubble"></div>
+            <div id="speech-bubble-2" class="speech-bubble"></div>
+
+            <!-- Painel de controles -->
+            <div id="controls-panel">
+                <div class="controls-info">
+                    <strong>Player 1:</strong> WASD (mover) | <span class="key-hint">J</span>/<span class="key-hint">K</span> (socos) | <span class="key-hint">U</span>/<span class="key-hint">I</span> (chutes) | <span class="key-hint">L</span> (defender)
+                </div>
+                <div class="controls-info" id="p2-controls">
+                    <strong>Player 2:</strong> Setas (mover) | <span class="key-hint">1</span>/<span class="key-hint">2</span> (socos) | <span class="key-hint">4</span>/<span class="key-hint">5</span> (chutes) | <span class="key-hint">3</span> (defender)
+                </div>
+            </div>
+
+            <!-- Debug de teclas (opcional - pode remover depois) -->
+            <div id="key-debug" style="display: none;"></div>
+
+            <!-- Controles Mobile -->
+            <div id="mobile-controls" class="mobile-only">
+                <!-- Joystick Virtual (Esquerda) -->
+                <div id="joystick-container">
+                    <div id="joystick-base">
+                        <div id="joystick-stick"></div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação (Direita) -->
+                <div id="action-buttons">
+                    <button class="action-btn jump-btn" data-action="up">↑</button>
+                    <div class="action-row">
+                        <button class="action-btn punch-btn" data-action="punch1">J</button>
+                        <button class="action-btn punch-btn" data-action="punch2">K</button>
+                    </div>
+                    <div class="action-row">
+                        <button class="action-btn kick-btn" data-action="kick1">U</button>
+                        <button class="action-btn kick-btn" data-action="kick2">I</button>
+                    </div>
+                    <button class="action-btn defend-btn" data-action="defend">L</button>
+                </div>
+            </div>
+
+            <button class="pause-btn" onclick="pauseGame()">PAUSE</button>
+            <button class="pause-btn desktop-only" onclick="toggleDebug()" style="right: 100px;">DEBUG</button>
+        </div>
+
+        <!-- Tela de Pause -->
+        <div id="pause-menu" class="screen overlay">
+            <div class="pause-content">
+                <h2>PAUSADO</h2>
+                <button class="menu-btn" onclick="resumeGame()">CONTINUAR</button>
+                <button class="menu-btn" onclick="restartGame()">REINICIAR</button>
+                <button class="menu-btn" onclick="quitToMenu()">MENU PRINCIPAL</button>
+            </div>
+        </div>
+
+        <!-- Tela de Resultado -->
+        <div id="result-screen" class="screen overlay">
+            <div class="result-content">
+                <h2 id="result-title">VITÓRIA!</h2>
+                <div id="winner-info"></div>
+                <div class="menu-buttons">
+                    <button class="menu-btn" onclick="rematch()">REVANCHE</button>
+                    <button class="menu-btn" onclick="showMainMenu()">MENU PRINCIPAL</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configurações -->
+        <div id="settings-screen" class="screen">
+            <h2>ADICIONAR PERSONAGENS</h2>
+            <div id="character-form">
+                <input type="text" id="char-name" placeholder="Nome do Lutador">
+                <input type="file" id="char-photo" accept="image/png,image/jpg,image/jpeg">
+
+                <label>Tom de Pele:</label>
+                <div id="skin-tone-picker">
+                    <button class="skin-tone-btn" onclick="setSkinTone('#ffd5b4')" style="background: #ffd5b4" title="Pele Clara"></button>
+                    <button class="skin-tone-btn" onclick="setSkinTone('#f4c095')" style="background: #f4c095" title="Pele Média Clara"></button>
+                    <button class="skin-tone-btn" onclick="setSkinTone('#d4a574')" style="background: #d4a574" title="Pele Média"></button>
+                    <button class="skin-tone-btn" onclick="setSkinTone('#c68642')" style="background: #c68642" title="Pele Morena"></button>
+                    <button class="skin-tone-btn" onclick="setSkinTone('#a67c52')" style="background: #a67c52" title="Pele Morena Escura"></button>
+                    <button class="skin-tone-btn" onclick="setSkinTone('#8d5524')" style="background: #8d5524" title="Pele Negra"></button>
+                </div>
+
+                <label>Cor Personalizada (opcional):</label>
+                <input type="color" id="char-color" value="#f4c095">
+
+                <label>Gordura Corporal: <span id="body-fat-value">5</span></label>
+                <input type="range" id="char-body-fat" min="1" max="10" value="5" oninput="updateBodyFatValue(this.value)">
+
+                <textarea id="char-phrases" placeholder="Frases do personagem (uma por linha)"></textarea>
+                <button class="menu-btn" onclick="addCharacter()">ADICIONAR</button>
+            </div>
+            <button class="back-btn" onclick="showMainMenu()">VOLTAR</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="multiplayer.js"></script>
+    <script src="mobile-controls.js"></script>
+</body>
+</html>

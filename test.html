@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Tons de Pele - Fight Mafia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff0000;
+            text-shadow: 3px 3px 6px #000;
+            margin-bottom: 40px;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .preview-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .preview-canvas {
+            background: linear-gradient(#87ceeb, #808080);
+            border: 2px solid #000;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .skin-info {
+            margin-top: 15px;
+        }
+
+        .skin-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .skin-code {
+            font-size: 12px;
+            color: #aaa;
+            font-family: monospace;
+        }
+
+        .instructions {
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+        }
+    </style>
+</head>
+<body>
+    <h1>Teste de Tons de Pele - Fight Mafia</h1>
+
+    <div class="instructions">
+        <h2>Visualização dos Tons de Pele</h2>
+        <p>Esta página mostra como cada tom de pele aparece no jogo, tanto com corpo quanto com rosto básico.</p>
+        <p>Os personagens estão animados para mostrar diferentes expressões!</p>
+    </div>
+
+    <div class="preview-container" id="preview-container"></div>
+
+    <script>
+        const skinTones = [
+            { name: 'Pele Clara', code: '#ffd5b4', character: 'Europeu' },
+            { name: 'Pele Média Clara', code: '#f4c095', character: 'Bruce Lee' },
+            { name: 'Pele Média', code: '#d4a574', character: 'Mediterrâneo' },
+            { name: 'Pele Morena', code: '#c68642', character: 'Anderson Silva' },
+            { name: 'Pele Morena Escura', code: '#a67c52', character: 'Afro-Latino' },
+            { name: 'Pele Negra', code: '#8d5524', character: 'Mike Tyson' }
+        ];
+
+        function drawStickFighter(ctx, x, y, color, expression = 'normal') {
+            const bodyWidth = 6;
+            const headRadius = 30;
+
+            // Corpo
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = bodyWidth;
+            ctx.lineCap = 'round';
+
+            // Tronco
+            const torsoTop = y - 100 + headRadius * 2;
+            const torsoBottom = y - 40;
+
+            ctx.beginPath();
+            ctx.moveTo(x, torsoTop);
+            ctx.lineTo(x, torsoBottom);
+            ctx.stroke();
+
+            // Pernas
+            const legSplit = 20;
+            ctx.beginPath();
+            ctx.moveTo(x, torsoBottom);
+            ctx.lineTo(x - legSplit, y);
+            ctx.moveTo(x, torsoBottom);
+            ctx.lineTo(x + legSplit, y);
+            ctx.stroke();
+
+            // Braços
+            const shoulderY = torsoTop + 15;
+            const armLength = 50;
+
+            ctx.beginPath();
+            ctx.moveTo(x, shoulderY);
+            ctx.lineTo(x - armLength * 0.7, shoulderY + 30);
+            ctx.moveTo(x, shoulderY);
+            ctx.lineTo(x + armLength * 0.7, shoulderY + 30);
+            ctx.stroke();
+
+            // Cabeça
+            const headY = y - 100 + headRadius;
+
+            // Cabeça com tom de pele
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, headY, headRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Contorno
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Olhos
+            const eyeY = headY - 5;
+            const eyeOffset = 10;
+
+            // Olho esquerdo
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x - eyeOffset, eyeY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Pupila esquerda
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(x - eyeOffset + 1, eyeY, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Olho direito
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x + eyeOffset, eyeY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Pupila direita
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(x + eyeOffset + 1, eyeY, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Boca
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            if (expression === 'attacking') {
+                // Boca aberta gritando
+                ctx.arc(x, headY + 12, 8, 0, Math.PI);
+            } else if (expression === 'sad') {
+                // Boca triste
+                ctx.arc(x, headY + 15, 10, Math.PI, 0);
+            } else {
+                // Sorriso
+                ctx.arc(x, headY + 8, 12, 0.2, Math.PI - 0.2);
+            }
+            ctx.stroke();
+        }
+
+        function createPreviewCard(skinTone) {
+            const card = document.createElement('div');
+            card.className = 'preview-card';
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'preview-canvas';
+            canvas.width = 180;
+            canvas.height = 200;
+
+            const info = document.createElement('div');
+            info.className = 'skin-info';
+            info.innerHTML = `
+                <div class="skin-name">${skinTone.name}</div>
+                <div class="skin-code">${skinTone.code}</div>
+                <div style="margin-top: 10px; font-size: 14px;">${skinTone.character}</div>
+            `;
+
+            card.appendChild(canvas);
+            card.appendChild(info);
+
+            // Animação
+            const ctx = canvas.getContext('2d');
+            let expression = 'normal';
+            let counter = 0;
+
+            setInterval(() => {
+                // Limpar canvas
+                const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                gradient.addColorStop(0, '#87ceeb');
+                gradient.addColorStop(1, '#808080');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, 180, 200);
+
+                // Chão
+                ctx.fillStyle = '#696969';
+                ctx.fillRect(0, 150, 180, 50);
+
+                // Alternar expressão
+                counter++;
+                if (counter % 180 === 0) {
+                    expression = 'attacking';
+                } else if (counter % 180 === 30) {
+                    expression = 'normal';
+                } else if (counter % 180 === 90) {
+                    expression = 'sad';
+                } else if (counter % 180 === 120) {
+                    expression = 'normal';
+                }
+
+                // Desenhar lutador
+                drawStickFighter(ctx, 90, 150, skinTone.code, expression);
+            }, 33); // ~30 FPS
+
+            return card;
+        }
+
+        // Criar cards de preview
+        const container = document.getElementById('preview-container');
+        skinTones.forEach(skinTone => {
+            container.appendChild(createPreviewCard(skinTone));
+        });
+    </script>
+</body>
+</html>
